@@ -13,8 +13,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12'
-      - run: gradle build -Dorg.gradle.jvmargs=-Xmx2G
+      - name: Build
+        run: |
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -o "$z" -d z; fi
+          done
+          f=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$f" ]; then
+            echo "Brak settings.gradle. Pliki w repo:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          cd "$(dirname "$f")"
+          gradle build -Dorg.gradle.jvmargs=-Xmx2G
       - uses: actions/upload-artifact@v4
         with:
           name: nebula-gui
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
